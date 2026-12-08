@@ -1,0 +1,92 @@
+<!DOCTYPE html><html><head><link rel="manifest" href="/manifest.json"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>STARK AI OS</title>
+<style>
+:root{--c:#00f3ff;--bg:#02060d;--glow:rgba(0,243,255,0.4)}
+body.friday{--c:#ff2a55;--bg:#0d0205;--glow:rgba(255,42,85,0.4)}
+*{box-sizing:border-box;font-family:"Segoe UI",Roboto,sans-serif;user-select:none}
+body{margin:0;background:radial-gradient(circle at center,#07192b 0%,var(--bg) 80%);color:var(--c);height:100vh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:0.4s}
+.top{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;border-bottom:1px solid var(--glow);font-size:12px;letter-spacing:2px}
+.mode-btn{background:transparent;border:1px solid var(--c);color:var(--c);padding:5px 12px;border-radius:15px;font-weight:bold;font-size:11px}
+.core-wrap{position:relative;width:230px;height:230px;margin:auto;display:flex;align-items:center;justify-content:center}
+.r1,.r2,.r3{position:absolute;border-radius:50%;border:2px solid transparent}
+.r1{width:220px;height:220px;border-top:3px solid var(--c);border-bottom:3px solid var(--c);animation:spin 6s linear infinite;box-shadow:0 0 25px var(--glow)}
+.r2{width:175px;height:175px;border-left:3px dashed var(--c);border-right:3px dashed var(--c);animation:spinR 4s linear infinite}
+.r3{width:120px;height:120px;border:2px solid var(--c);background:radial-gradient(circle,var(--glow),transparent);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;letter-spacing:2px;box-shadow:inset 0 0 20px var(--glow)}
+.active .r1{animation-duration:1s;box-shadow:0 0 45px var(--c)}
+@keyframes spin{100%{transform:rotate(360deg)}}
+@keyframes spinR{100%{transform:rotate(-360deg)}}
+#status{text-align:center;font-size:15px;padding:0 20px;min-height:55px;color:#e0fcff;text-shadow:0 0 8px var(--glow)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 15px;justify-content:center}
+.chip{background:rgba(255,255,255,0.05);border:1px solid var(--glow);color:var(--c);padding:6px 12px;border-radius:20px;font-size:11px;white-space:nowrap}
+.bottom{padding:15px;background:rgba(0,0,0,0.6);border-top:1px solid var(--glow);display:flex;gap:8px;align-items:center}
+input{flex:1;background:rgba(255,255,255,0.07);border:1px solid var(--glow);color:#fff;padding:12px 15px;border-radius:25px;outline:none;font-size:14px}
+.act{width:46px;height:46px;border-radius:50%;border:1px solid var(--c);background:var(--glow);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<div class="top"><span>STARK OS v4.0</span><button class="mode-btn" id="mbtn" onclick="toggleMode()">MODE: JARVIS</button></div>
+<div class="core-wrap" id="core" onclick="mic()"><div class="r1"></div><div class="r2"></div><div class="r3" id="lbl">ONLINE</div></div>
+<div id="status">System Ready. Tap Core or Speak, Sir.</div>
+<div class="chips">
+  <div class="chip" onclick="send('Meri battery aur status batao')">⚡ SCAN</div>
+  <div class="chip" onclick="send('Kamere se dekho mere samne kya hai')">👁️ VISION</div>
+  <div class="chip" onclick="send('Torch jalao')">🔦 TORCH</div>
+  <div class="chip" onclick="send('Meri yaad rakhi baatein batao')">🧠 MEMORY</div>
+</div>
+<div class="bottom">
+  <input id="q" placeholder="Command likhen..." onkeydown="if(event.key==='Enter')send()">
+  <button class="act" onclick="send()">➤</button>
+  <button class="act" onclick="mic()">🎙️</button>
+</div>
+<script>
+let isFriday=false;
+function toggleMode(){
+  isFriday=!isFriday;
+  document.body.classList.toggle("friday",isFriday);
+  document.getElementById("mbtn").innerText=isFriday?"MODE: FRIDAY":"MODE: JARVIS";
+  send(isFriday?"Switch to Friday tactical mode":"Switch to Jarvis classy mode");
+}
+async function send(txt){
+  let q=txt||document.getElementById("q").value; if(!q)return;
+  document.getElementById("q").value="";
+  document.getElementById("core").classList.add("active");
+  document.getElementById("lbl").innerText="THINKING";
+  document.getElementById("status").innerText="> "+q;
+  let res=await fetch("/ask?q="+encodeURIComponent(q));
+  let ans=await res.text();
+  document.getElementById("core").classList.remove("active");
+  document.getElementById("lbl").innerText="ONLINE";
+  document.getElementById("status").innerText=ans;
+}
+function mic(){
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("Mic permission allow karein ya type karein");return;}
+  let r=new SR(); r.lang="hi-IN";
+  document.getElementById("core").classList.add("active");
+  document.getElementById("lbl").innerText="LISTENING";
+  r.onresult=e=>send(e.results[0][0].transcript);
+  r.onerror=()=>{document.getElementById("core").classList.remove("active");document.getElementById("lbl").innerText="ONLINE";};
+  r.start();
+}
+</script><button onclick="openSt()" style="position:fixed;top:12px;right:12px;background:#00f3ff;color:#000;border:none;padding:8px 12px;border-radius:15px;font-weight:bold;z-index:999;">⚙️ SETTINGS</button>
+<div id="stBox" style="display:none;position:fixed;top:5%;left:5%;width:85%;max-height:85vh;overflow:auto;background:#071324;border:2px solid #00f3ff;border-radius:12px;padding:15px;color:#fff;z-index:9999;">
+<h3 style="color:#00f3ff;margin:0 0 10px 0;">⚙️ STARK SETTINGS</h3>
+Mode: <select id="m" style="width:100%;padding:8px;margin:5px 0;"><option value="auto">Auto (Online/Offline)</option><option value="offline">100% Offline</option><option value="online">Online Only</option></select>
+API Key: <input id="k" type="password" placeholder="Gemini API Key" style="width:94%;padding:8px;margin:5px 0;">
+<label><input id="t" type="checkbox" checked> Voice Output (TTS)</label>
+<h4 style="color:#00f3ff;margin:10px 0 5px 0;">Smart Tools (On/Off):</h4>
+<div id="tl" style="max-height:150px;overflow:auto;background:#000;padding:8px;margin-bottom:10px;"></div>
+<button onclick="saveSt()" style="width:48%;padding:10px;background:#00f3ff;border:none;font-weight:bold;">SAVE</button>
+<button onclick="document.getElementById('stBox').style.display='none'" style="width:48%;padding:10px;background:#f25;color:#fff;border:none;font-weight:bold;">CLOSE</button>
+</div>
+<script>
+async function openSt(){
+document.getElementById('stBox').style.display='block';
+let d=await(await fetch('/get_st')).json();
+document.getElementById('m').value=d.mode;document.getElementById('k').value=d.api_key;document.getElementById('t').checked=d.tts;
+document.getElementById('tl').innerHTML=d.tools.map(x=>`<div><input type="checkbox" class="tc" value="${x}" ${d.disabled_tools.includes(x)?'':'checked'}> ${x}</div>`).join('');
+}
+async function saveSt(){
+let dis=[...document.querySelectorAll('.tc')].filter(c=>!c.checked).map(c=>c.value);
+await fetch('/save_st',{method:'POST',body:JSON.stringify({mode:document.getElementById('m').value,api_key:document.getElementById('k').value,tts:document.getElementById('t').checked,disabled_tools:dis})});
+document.getElementById('stBox').style.display='none';document.getElementById('status').innerText="Settings Saved!";
+}
+</script></body></html>
